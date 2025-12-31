@@ -4,7 +4,6 @@ import Me.D3rp.arglebargle.recipe.DungeonEyeCraftingRecipe;
 import Me.D3rp.arglebargle.screen.DungeonEyeCraftingMenu;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.NonNullList;
-import net.minecraft.core.Direction;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.protocol.Packet;
@@ -33,13 +32,32 @@ import java.util.Optional;
 
 public class DungeonEyeCraftingBlockEntity extends BlockEntity implements MenuProvider {
 
-    private final ItemStackHandler itemHandler = new ItemStackHandler(10) {
+    // ---------------------------
+    // Slot layout (MUST match menu)
+    // ---------------------------
+    public static final int INPUT_START = 0;
+    public static final int INPUT_COUNT = 2;
+    public static final int OUTPUT_START = 2;
+    public static final int OUTPUT_COUNT = 2;
+    public static final int TOTAL_SLOTS = 4;
+
+    private final ItemStackHandler itemHandler = new ItemStackHandler(TOTAL_SLOTS) {
+
+        @Override
+        public boolean isItemValid(int slot, ItemStack stack) {
+            // Only allow inserting into INPUT slots (0 and 1)
+            return slot >= INPUT_START && slot < INPUT_START + INPUT_COUNT;
+        }
+
         @Override
         protected void onContentsChanged(int slot) {
             setChanged();
-            if (!level.isClientSide()) level.sendBlockUpdated(getBlockPos(), getBlockState(), getBlockState(), 3);
+            if (!level.isClientSide()) {
+                level.sendBlockUpdated(worldPosition, getBlockState(), getBlockState(), 3);
+            }
         }
     };
+
 
     private LazyOptional<IItemHandler> lazyItemHandler = LazyOptional.empty();
 
@@ -68,17 +86,14 @@ public class DungeonEyeCraftingBlockEntity extends BlockEntity implements MenuPr
 
             @Override
             public int getCount() {
-                return 2; // progress + maxProgress
+                return 2;
             }
         };
     }
 
-    @Override
-    public @NotNull <T> LazyOptional<T> getCapability(@NotNull Capability<T> cap, @Nullable Direction side) {
-        if (cap == ForgeCapabilities.ITEM_HANDLER) return lazyItemHandler.cast();
-        return super.getCapability(cap, side);
-    }
-
+    // ---------------------------
+    // Capability
+    // ---------------------------
     @Override
     public void onLoad() {
         super.onLoad();
@@ -91,12 +106,20 @@ public class DungeonEyeCraftingBlockEntity extends BlockEntity implements MenuPr
         lazyItemHandler.invalidate();
     }
 
-    public void drops() {
-        SimpleContainer inventory = new SimpleContainer(itemHandler.getSlots());
-        for (int i = 0; i < itemHandler.getSlots(); i++) inventory.setItem(i, itemHandler.getStackInSlot(i));
-        Containers.dropContents(this.level, this.worldPosition, inventory);
+    @Override
+    public @NotNull <T> LazyOptional<T> getCapability(
+            @NotNull Capability<T> cap,
+            @Nullable net.minecraft.core.Direction side
+    ) {
+        if (cap == ForgeCapabilities.ITEM_HANDLER) {
+            return lazyItemHandler.cast();
+        }
+        return super.getCapability(cap, side);
     }
 
+    // ---------------------------
+    // Menu
+    // ---------------------------
     @Override
     public Component getDisplayName() {
         return Component.translatable("block.arglebargle.eye_crafting_station");
@@ -104,10 +127,13 @@ public class DungeonEyeCraftingBlockEntity extends BlockEntity implements MenuPr
 
     @Nullable
     @Override
-    public AbstractContainerMenu createMenu(int containerId, Inventory playerInventory, Player player) {
-        return new DungeonEyeCraftingMenu(containerId, playerInventory, this, this.data);
+    public AbstractContainerMenu createMenu(int id, Inventory inv, Player player) {
+        return new DungeonEyeCraftingMenu(id, inv, this, data);
     }
 
+    // ---------------------------
+    // Saving
+    // ---------------------------
     @Override
     protected void saveAdditional(CompoundTag tag) {
         tag.put("inventory", itemHandler.serializeNBT());
@@ -125,71 +151,121 @@ public class DungeonEyeCraftingBlockEntity extends BlockEntity implements MenuPr
     // ---------------------------
     // Ticking
     // ---------------------------
-    public void tick(Level level, BlockPos pos, BlockState state) {
-        Optional<DungeonEyeCraftingRecipe> recipeOpt = getCurrentRecipe();
+    public static void tick(Level level, BlockPos pos, BlockState state, DungeonEyeCraftingBlockEntity be) {
+        if (level.isClientSide()) return;
 
-        if (recipeOpt.isEmpty() || !hasRecipe(recipeOpt.get())) {
-            progress = 0;
-            currentRecipe = null;
-            setChanged(level, pos, state);
+        Optional<DungeonEyeCraftingRecipe> recipeOpt = be.getCurrentRecipe();
+
+        if (recipeOpt.isEmpty() || !be.canCraft(recipeOpt.get())) {
+            be.progress = 0;
+            be.currentRecipe = null;
             return;
         }
 
-        currentRecipe = recipeOpt.get();
-        progress++;
-        setChanged(level, pos, state);
+        be.currentRecipe = recipeOpt.get();
+        be.progress++;
 
-        if (progress >= currentRecipe.getCraftingTime()) {
-            craftItem(currentRecipe);
-            progress = 0;
+        if (be.progress >= be.currentRecipe.getCraftingTime()) {
+            be.craft(be.currentRecipe);
+            be.progress = 0;
         }
     }
 
-    public static <T extends DungeonEyeCraftingBlockEntity> void tick(Level level, BlockPos pos, BlockState state, T blockEntity) {
-        blockEntity.tick(level, pos, state);
+    // ---------------------------
+    // Crafting logic
+    // ---------------------------
+    private Optional<DungeonEyeCraftingRecipe> getCurrentRecipe() {
+        SimpleContainer container = new SimpleContainer(TOTAL_SLOTS);
+        for (int i = 0; i < TOTAL_SLOTS; i++) {
+            container.setItem(i, itemHandler.getStackInSlot(i));
+        }
+
+        return level.getRecipeManager()
+                .getRecipeFor(DungeonEyeCraftingRecipe.Type.INSTANCE, container, level);
     }
 
-    private boolean hasRecipe(DungeonEyeCraftingRecipe recipe) {
+    private boolean canCraft(DungeonEyeCraftingRecipe recipe) {
         NonNullList<ItemStack> outputs = recipe.getAllOutputs(level.registryAccess());
+
         for (int i = 0; i < outputs.size(); i++) {
-            if (!canInsertItem(i + recipe.getIngredients().size(), outputs.get(i))) return false;
+            if (!canInsert(OUTPUT_START + i, outputs.get(i))) {
+                return false;
+            }
         }
         return true;
     }
 
-    private boolean canInsertItem(int slot, ItemStack stack) {
+    private boolean canInsert(int slot, ItemStack stack) {
         ItemStack existing = itemHandler.getStackInSlot(slot);
-        return existing.isEmpty() || (existing.is(stack.getItem()) && existing.getCount() + stack.getCount() <= existing.getMaxStackSize());
+        return existing.isEmpty()
+                || (ItemStack.isSameItemSameTags(existing, stack)
+                && existing.getCount() + stack.getCount() <= existing.getMaxStackSize());
     }
 
-    private Optional<DungeonEyeCraftingRecipe> getCurrentRecipe() {
-        SimpleContainer inventory = new SimpleContainer(itemHandler.getSlots());
-        for (int i = 0; i < itemHandler.getSlots(); i++) inventory.setItem(i, itemHandler.getStackInSlot(i));
-
-        return level.getRecipeManager().getRecipeFor(DungeonEyeCraftingRecipe.Type.INSTANCE, inventory, level);
-    }
-
-    private void craftItem(DungeonEyeCraftingRecipe recipe) {
-        for (int i = 0; i < recipe.getIngredients().size(); i++) consumeItem(i);
+    private void craft(DungeonEyeCraftingRecipe recipe) {
+        for (int i = 0; i < INPUT_COUNT; i++) {
+            consumeInputWithRemainder(INPUT_START + i);
+        }
 
         NonNullList<ItemStack> outputs = recipe.getAllOutputs(level.registryAccess());
-        for (int i = 0; i < outputs.size(); i++) insertOutput(i + recipe.getIngredients().size(), outputs.get(i));
+        for (int i = 0; i < outputs.size(); i++) {
+            insertOutput(OUTPUT_START + i, outputs.get(i));
+        }
     }
 
-    private void consumeItem(int slot) {
-        ItemStack stack = itemHandler.extractItem(slot, 1, false);
+    private void consumeInputWithRemainder(int slot) {
+        ItemStack stack = itemHandler.getStackInSlot(slot);
+
         if (stack.isEmpty()) return;
 
-        stack = stack.copy();
-        itemHandler.setStackInSlot(slot, stack); // optional safety
+        ItemStack remainder = ItemStack.EMPTY;
+
+        if (stack.hasCraftingRemainingItem()) {
+            remainder = stack.getCraftingRemainingItem();
+        }
+
+        itemHandler.extractItem(slot, 1, false);
+
+        if (!remainder.isEmpty()) {
+            ItemStack current = itemHandler.getStackInSlot(slot);
+            if (current.isEmpty()) {
+                itemHandler.setStackInSlot(slot, remainder.copy());
+            } else {
+                // fallback: try output slots
+                for (int i = OUTPUT_START; i < OUTPUT_START + OUTPUT_COUNT; i++) {
+                    if (itemHandler.insertItem(i, remainder.copy(), false).isEmpty()) {
+                        break;
+                    }
+                }
+            }
+        }
     }
+
 
     private void insertOutput(int slot, ItemStack stack) {
         ItemStack existing = itemHandler.getStackInSlot(slot);
-        if (existing.isEmpty()) itemHandler.setStackInSlot(slot, stack.copy());
-        else if (existing.is(stack.getItem())) existing.grow(stack.getCount());
+
+        if (existing.isEmpty()) {
+            itemHandler.setStackInSlot(slot, stack.copy());
+        } else if (ItemStack.isSameItemSameTags(existing, stack)) {
+            existing.grow(stack.getCount());
+        }
     }
 
+    // ---------------------------
+    // Drops
+    // ---------------------------
+    public void drops() {
+        SimpleContainer container = new SimpleContainer(TOTAL_SLOTS);
+        for (int i = 0; i < TOTAL_SLOTS; i++) {
+            container.setItem(i, itemHandler.getStackInSlot(i));
+        }
+        Containers.dropContents(level, worldPosition, container);
+    }
+
+    // ---------------------------
+    // Networking
+    // ---------------------------
     @Nullable
     @Override
     public Packet<ClientGamePacketListener> getUpdatePacket() {

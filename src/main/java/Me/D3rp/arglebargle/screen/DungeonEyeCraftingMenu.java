@@ -58,8 +58,8 @@ public class DungeonEyeCraftingMenu extends AbstractContainerMenu {
         this.blockEntity.getCapability(ForgeCapabilities.ITEM_HANDLER).ifPresent(iItemHandler -> {
             this.addSlot(new SlotItemHandler(iItemHandler, CraftingSlots.INPUT1.getSlotIndex(), 28, 33));
             this.addSlot(new SlotItemHandler(iItemHandler, CraftingSlots.INPUT2.getSlotIndex(), 49, 33));
-            this.addSlot(new SlotItemHandler(iItemHandler, CraftingSlots.OUTPUT1.getSlotIndex(), 113, 33));
-            this.addSlot(new SlotItemHandler(iItemHandler, CraftingSlots.OUTPUT2.getSlotIndex(), 134, 33));
+            this.addSlot(new OutputSlot(iItemHandler, CraftingSlots.OUTPUT1.getSlotIndex(), 113, 33));
+            this.addSlot(new OutputSlot(iItemHandler, CraftingSlots.OUTPUT2.getSlotIndex(), 134, 33));
         });
 
         // Sync ContainerData to client
