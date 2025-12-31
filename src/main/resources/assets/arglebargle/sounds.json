@@ -1,0 +1,54 @@
+{
+  "rat_squeak" : {
+    "subtitles": "sounds.arglebargle:rat_squeak",
+    "sounds": [
+      "arglebargle:rat_squeak"
+    ]
+  },
+  "rat_dies" : {
+  "subtitles": "sounds.arglebargle:rat_dies",
+  "sounds": [
+    "arglebargle:rat_dies"
+  ]
+},
+  "salamilid_song": {
+    "sounds": [
+      {
+        "name": "arglebargle:salamilid_song",
+        "stream": true
+      }
+    ]
+  },
+  "gaygoose_song": {
+    "sounds": [
+      {
+        "name": "arglebargle:gaygoose_song",
+        "stream": true
+      }
+    ]
+  },
+  "rat_king_phase_one": {
+    "sounds": [
+      {
+        "name": "arglebargle:rat_king_phase_one",
+        "stream": true
+      }
+    ]
+  },
+  "rat_king_phase_two": {
+    "sounds": [
+      {
+        "name": "arglebargle:rat_king_phase_two",
+        "stream": true
+      }
+    ]
+  },
+  "rat_king_start": {
+    "sounds": [
+      {
+        "name": "arglebargle:rat_king_start",
+        "stream": true
+      }
+    ]
+  }
+}

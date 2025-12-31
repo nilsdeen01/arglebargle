@@ -1,0 +1,14 @@
+{
+  "structures": [
+    {
+      "structure": "arglebargle:dungeon_1",
+      "weight": 1
+    }
+  ],
+  "placement": {
+    "salt": 115183528,
+    "spacing": 80,
+    "separation": 40,
+    "type": "minecraft:random_spread"
+  }
+}

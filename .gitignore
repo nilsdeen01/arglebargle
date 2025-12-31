@@ -1,0 +1,40 @@
+# Gradle build files
+.gradle/
+build/
+out/
+
+# IntelliJ IDEA
+.idea/
+*.iml
+*.iws
+*.ipr
+
+# Eclipse
+*.classpath
+*.project
+*.settings/
+
+# VS Code
+.vscode/
+
+# Generated resources
+*.log
+*.tmp
+*.bak
+*.swp
+
+# OS files
+.DS_Store
+Thumbs.db
+
+# Gradle Wrapper jar
+gradle/wrapper/gradle-wrapper.jar
+
+# Forge/Minecraft specific
+run/
+logs/
+*.lock
+*.cache
+*.patch
+mods.toml
+pack.mcmeta

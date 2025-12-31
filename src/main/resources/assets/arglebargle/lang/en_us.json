@@ -1,0 +1,19 @@
+{
+  "item.arglebargle.salamilid_song": "The Salami Disc",
+  "item.arglebargle.salamilid_song.desc": "Suno - Salami lid",
+  "item.arglebargle.gaygoose_song": "Gay Goose Music Disc",
+  "item.arglebargle.gaygoose_song.desc": "Suno - Gay Goose",
+  "block.arglebargle.block.arglebargle.eye_crafting_station": "Eye Crafting Station",
+  "creativetab.arglebargle.arglebargle_items": "Arglebargle Items",
+  "item.arglebargle.rat_king_phase_one": "Rat King Phase One Disc",
+  "item.arglebargle.rat_king_phase_one.desc": "The first phase of the Rat King transformation. Handle with care.",
+  "item.arglebargle.rat_king_phase_two": "Rat King Phase Two Disc",
+  "item.arglebargle.rat_king_phase_two.desc": "The final phase of the Rat King transformation. Handle with care.",
+  "item.arglebargle.rat_spawn_egg": "Rat Spawn Egg",
+  "item.arglebargle.rat_king_spawn_egg": "Rat King Spawn Egg",
+
+  "item.arglebargle.sewer_water_bucket": "Sewer Water Bucket",
+  "item.arglebargle.structure_pearl": "Structure Pearl",
+  "item.arglebargle.cheese_wheel": "Wheel of Cheese",
+  "block.arglebargle.dungeon_eye_crafting_station": "Dungeon Eye Crafting Station"
+}

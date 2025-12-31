@@ -1,0 +1,8 @@
+{
+  "parent": "minecraft:block/door_top_right_open",
+  "render_type": "minecraft:cutout",
+  "textures": {
+    "bottom": "arglebargle:block/flower_door_bottom",
+    "top": "arglebargle:block/flower_door_top"
+  }
+}

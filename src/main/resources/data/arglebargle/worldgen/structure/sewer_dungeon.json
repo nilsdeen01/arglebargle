@@ -1,0 +1,25 @@
+{
+  "type": "minecraft:jigsaw",
+  "start_pool": "arglebargle:sewer_dungeon/start_pool",
+  "size": 7,
+  "max_distance_from_center": 120,
+  "biomes": "#arglebargle:has_structure/sewer_dungeon",
+  "step": "underground_structures",
+  "start_height": {
+    "absolute": 0
+  },
+  "use_expansion_hack": false,
+  "spawn_overrides": {
+    "creature": {
+      "bounding_box": "piece",
+      "spawns": [
+        {
+          "type": "arglebargle:rat",
+          "weight": 1,
+          "minCount": 1,
+          "maxCount": 4
+        }
+      ]
+    }
+  }
+}

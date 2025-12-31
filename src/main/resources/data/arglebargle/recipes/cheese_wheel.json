@@ -1,0 +1,11 @@
+
+{
+  "type": "arglebargle:eye_crafting",
+  "ingredients": [
+    { "item": "minecraft:milk_bucket" }
+  ],
+  "outputs": [
+    { "item": "arglebargle:cheese_wheel" }
+  ],
+  "crafting_time": 400
+}

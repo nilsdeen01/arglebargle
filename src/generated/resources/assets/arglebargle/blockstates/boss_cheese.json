@@ -1,0 +1,46 @@
+{
+  "variants": {
+    "active=false,bites=0": {
+      "model": "arglebargle:block/boss_cheese_0"
+    },
+    "active=false,bites=1": {
+      "model": "arglebargle:block/boss_cheese_1"
+    },
+    "active=false,bites=2": {
+      "model": "arglebargle:block/boss_cheese_2"
+    },
+    "active=false,bites=3": {
+      "model": "arglebargle:block/boss_cheese_3"
+    },
+    "active=false,bites=4": {
+      "model": "arglebargle:block/boss_cheese_4"
+    },
+    "active=false,bites=5": {
+      "model": "arglebargle:block/boss_cheese_5"
+    },
+    "active=false,bites=6": {
+      "model": "arglebargle:block/boss_cheese_6"
+    },
+    "active=true,bites=0": {
+      "model": "arglebargle:block/boss_cheese_0"
+    },
+    "active=true,bites=1": {
+      "model": "arglebargle:block/boss_cheese_1"
+    },
+    "active=true,bites=2": {
+      "model": "arglebargle:block/boss_cheese_2"
+    },
+    "active=true,bites=3": {
+      "model": "arglebargle:block/boss_cheese_3"
+    },
+    "active=true,bites=4": {
+      "model": "arglebargle:block/boss_cheese_4"
+    },
+    "active=true,bites=5": {
+      "model": "arglebargle:block/boss_cheese_5"
+    },
+    "active=true,bites=6": {
+      "model": "arglebargle:block/boss_cheese_6"
+    }
+  }
+}

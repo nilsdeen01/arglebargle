@@ -1,0 +1,11 @@
+{
+  "type": "arglebargle:eye_crafting",
+  "ingredients": [
+    { "item": "minecraft:milk_bucket" },
+    { "item": "minecraft:sugar" }
+  ],
+  "outputs": [
+    { "item": "minecraft:cake" }
+  ],
+  "crafting_time": 200
+}

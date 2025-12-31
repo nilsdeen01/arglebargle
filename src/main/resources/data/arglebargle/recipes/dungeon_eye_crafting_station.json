@@ -1,0 +1,26 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    " # ",
+    "iDi",
+    "___"
+  ],
+  "key": {
+    "#": {
+      "item": "minecraft:oak_stairs"
+    },
+    "i": {
+      "item": "minecraft:iron_ingot"
+    },
+    "D": {
+      "item": "minecraft:diamond"
+    },
+    "_": {
+      "item": "minecraft:stone_slab"
+    }
+  },
+  "result": {
+    "item": "arglebargle:dungeon_eye_crafting_station",
+    "count": 1
+  }
+}

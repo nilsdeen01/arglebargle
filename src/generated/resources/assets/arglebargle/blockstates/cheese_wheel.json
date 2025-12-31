@@ -1,0 +1,25 @@
+{
+  "variants": {
+    "bites=0": {
+      "model": "arglebargle:block/cheese_wheel_0"
+    },
+    "bites=1": {
+      "model": "arglebargle:block/cheese_wheel_1"
+    },
+    "bites=2": {
+      "model": "arglebargle:block/cheese_wheel_2"
+    },
+    "bites=3": {
+      "model": "arglebargle:block/cheese_wheel_3"
+    },
+    "bites=4": {
+      "model": "arglebargle:block/cheese_wheel_4"
+    },
+    "bites=5": {
+      "model": "arglebargle:block/cheese_wheel_5"
+    },
+    "bites=6": {
+      "model": "arglebargle:block/cheese_wheel_6"
+    }
+  }
+}
